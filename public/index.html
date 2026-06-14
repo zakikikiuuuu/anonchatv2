@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AnonChat — Anonymous Chat Rooms</title>
+  <link rel="stylesheet" href="style.css" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+</head>
+<body class="lobby-page">
+
+  <!-- HEADER -->
+  <header class="lobby-header">
+    <div class="header-inner">
+      <div class="logo">
+        <div class="logo-icon"><i class="fa-solid fa-ghost"></i></div>
+        <span class="logo-text">AnonChat</span>
+      </div>
+      <div class="header-actions">
+        <button class="btn-primary" id="btnCreateRoom">
+          <i class="fa-solid fa-plus"></i> Create Room
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- HERO -->
+  <section class="hero">
+    <div class="hero-inner">
+      <h1 class="hero-title">Anonymous.<br /><span class="gradient-text">Real-time.</span> Free.</h1>
+      <p class="hero-sub">Create or join chat rooms instantly. No sign-up. No tracking. Just chat.</p>
+      <div class="hero-actions">
+        <button class="btn-primary btn-lg" id="heroCreate">
+          <i class="fa-solid fa-plus"></i> Create a Room
+        </button>
+        <button class="btn-ghost btn-lg" id="heroJoinCode">
+          <i class="fa-solid fa-key"></i> Join with Code
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- STATS -->
+  <section class="stats-section">
+    <div class="container">
+      <div class="stats-grid">
+        <div class="stat-card">
+          <div class="stat-icon purple"><i class="fa-solid fa-door-open"></i></div>
+          <div class="stat-info">
+            <span class="stat-value" id="statTotalRooms">0</span>
+            <span class="stat-label">Total Rooms</span>
+          </div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon green"><i class="fa-solid fa-circle-dot"></i></div>
+          <div class="stat-info">
+            <span class="stat-value" id="statOnline">0</span>
+            <span class="stat-label">Online Now</span>
+          </div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon blue"><i class="fa-solid fa-message"></i></div>
+          <div class="stat-info">
+            <span class="stat-value" id="statMessages">0</span>
+            <span class="stat-label">Total Messages</span>
+          </div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon orange"><i class="fa-solid fa-lock-open"></i></div>
+          <div class="stat-info">
+            <span class="stat-value" id="statPublic">0</span>
+            <span class="stat-label">Public Rooms</span>
+          </div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon red"><i class="fa-solid fa-lock"></i></div>
+          <div class="stat-info">
+            <span class="stat-value" id="statProtected">0</span>
+            <span class="stat-label">Protected Rooms</span>
+          </div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon gray"><i class="fa-solid fa-eye-slash"></i></div>
+          <div class="stat-info">
+            <span class="stat-value" id="statPrivate">0</span>
+            <span class="stat-label">Private Rooms</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- LOBBY -->
+  <section class="lobby-section">
+    <div class="container">
+      <div class="lobby-toolbar">
+        <div class="search-box">
+          <i class="fa-solid fa-magnifying-glass"></i>
+          <input type="text" id="searchInput" placeholder="Search rooms, codes, owners…" />
+        </div>
+        <div class="filter-tabs">
+          <button class="filter-tab active" data-filter="all">All</button>
+          <button class="filter-tab" data-filter="public">Public</button>
+          <button class="filter-tab" data-filter="protected">Protected</button>
+        </div>
+      </div>
+
+      <div class="rooms-grid" id="roomsGrid">
+        <div class="rooms-loading">
+          <div class="spinner"></div>
+          <p>Loading rooms…</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- MODAL: Create Room -->
+  <div class="modal-overlay" id="modalCreate">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h2><i class="fa-solid fa-plus-circle"></i> Create Room</h2>
+        <button class="modal-close" data-close="modalCreate"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <div class="modal-body">
+        <div class="form-group">
+          <label>Your Name</label>
+          <input type="text" id="createUserName" placeholder="Enter your name" maxlength="50" />
+        </div>
+        <div class="form-group">
+          <label>Room Name</label>
+          <input type="text" id="createRoomName" placeholder="Enter room name" maxlength="50" />
+        </div>
+        <div class="form-group">
+          <label>Room Type</label>
+          <div class="type-cards">
+            <label class="type-card" data-type="public">
+              <input type="radio" name="roomType" value="public" checked />
+              <div class="type-card-inner">
+                <i class="fa-solid fa-globe"></i>
+                <span class="type-name">Public</span>
+                <span class="type-desc">Anyone can join</span>
+              </div>
+            </label>
+            <label class="type-card" data-type="protected">
+              <input type="radio" name="roomType" value="protected" />
+              <div class="type-card-inner">
+                <i class="fa-solid fa-lock"></i>
+                <span class="type-name">Protected</span>
+                <span class="type-desc">Password required</span>
+              </div>
+            </label>
+            <label class="type-card" data-type="private">
+              <input type="radio" name="roomType" value="private" />
+              <div class="type-card-inner">
+                <i class="fa-solid fa-eye-slash"></i>
+                <span class="type-name">Private</span>
+                <span class="type-desc">Invite only</span>
+              </div>
+            </label>
+          </div>
+        </div>
+        <div class="form-group" id="groupPassword" style="display:none">
+          <label id="passwordLabel">Room Password</label>
+          <div class="input-icon">
+            <input type="password" id="createPassword" placeholder="Enter password" maxlength="100" />
+            <i class="fa-solid fa-eye toggle-pw" data-target="createPassword"></i>
+          </div>
+        </div>
+        <div class="form-group" id="groupPrivateOptional" style="display:none">
+          <label class="checkbox-label">
+            <input type="checkbox" id="privateUsePassword" />
+            <span>Add password to this private room</span>
+          </label>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn-ghost" data-close="modalCreate">Cancel</button>
+        <button class="btn-primary" id="btnSubmitCreate">
+          <i class="fa-solid fa-rocket"></i> Create Room
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: Join with Code -->
+  <div class="modal-overlay" id="modalJoinCode">
+    <div class="modal-box modal-sm">
+      <div class="modal-header">
+        <h2><i class="fa-solid fa-key"></i> Join with Code</h2>
+        <button class="modal-close" data-close="modalJoinCode"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <div class="modal-body">
+        <div class="form-group">
+          <label>Your Name</label>
+          <input type="text" id="joinCodeUserName" placeholder="Enter your name" maxlength="50" />
+        </div>
+        <div class="form-group">
+          <label>Room Code</label>
+          <input type="text" id="joinCodeInput" placeholder="Enter room code (e.g. A1B2C3D4)" maxlength="8" style="text-transform:uppercase" />
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn-ghost" data-close="modalJoinCode">Cancel</button>
+        <button class="btn-primary" id="btnJoinCode">
+          <i class="fa-solid fa-arrow-right-to-bracket"></i> Join
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: Password -->
+  <div class="modal-overlay" id="modalPassword">
+    <div class="modal-box modal-sm">
+      <div class="modal-header">
+        <h2><i class="fa-solid fa-lock"></i> Enter Password</h2>
+        <button class="modal-close" data-close="modalPassword"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <div class="modal-body">
+        <p id="passwordRoomName" class="modal-room-name"></p>
+        <div class="form-group">
+          <label>Your Name</label>
+          <input type="text" id="pwUserName" placeholder="Enter your name" maxlength="50" />
+        </div>
+        <div class="form-group">
+          <label>Password</label>
+          <div class="input-icon">
+            <input type="password" id="pwInput" placeholder="Room password" maxlength="100" />
+            <i class="fa-solid fa-eye toggle-pw" data-target="pwInput"></i>
+          </div>
+          <p class="field-error" id="pwError"></p>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn-ghost" data-close="modalPassword">Cancel</button>
+        <button class="btn-primary" id="btnSubmitPassword">
+          <i class="fa-solid fa-unlock"></i> Enter Room
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: Room Created -->
+  <div class="modal-overlay" id="modalRoomCreated">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h2><i class="fa-solid fa-party-horn"></i> Room Created!</h2>
+        <button class="modal-close" data-close="modalRoomCreated"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <div class="modal-body">
+        <div class="created-success">
+          <div class="success-icon"><i class="fa-solid fa-check"></i></div>
+          <h3 id="createdRoomName"></h3>
+          <span class="badge" id="createdRoomType"></span>
+        </div>
+        <div class="info-box">
+          <label>Room Code</label>
+          <div class="copy-row">
+            <span id="createdRoomCode" class="mono"></span>
+            <button class="btn-copy" data-copy="createdRoomCode"><i class="fa-solid fa-copy"></i></button>
+          </div>
+        </div>
+        <div class="info-box">
+          <label>Invite Link</label>
+          <div class="copy-row">
+            <span id="createdInviteLink" class="mono small"></span>
+            <button class="btn-copy" data-copy="createdInviteLink"><i class="fa-solid fa-copy"></i></button>
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn-ghost" data-close="modalRoomCreated">Later</button>
+        <button class="btn-primary" id="btnEnterCreated">
+          <i class="fa-solid fa-arrow-right"></i> Enter Room
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast-container" id="toastContainer"></div>
+
+  <script src="/socket.io/socket.io.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

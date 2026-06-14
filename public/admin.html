@@ -1,0 +1,1079 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AnonChat — Admin Panel v1.3</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --bg:#0d0d12; --bg2:#13131a; --bg3:#1a1a24; --bg4:#22223a;
+      --surface:rgba(255,255,255,0.04); --surface2:rgba(255,255,255,0.07);
+      --border:rgba(255,255,255,0.08); --border2:rgba(255,255,255,0.14);
+      --text:#e8e8f0; --text2:#9898b8; --text3:#5a5a7a;
+      --accent:#7c3aed; --accent3:#8b5cf6;
+      --grad:linear-gradient(135deg,#7c3aed,#4f46e5);
+      --green:#22c55e; --red:#ef4444; --orange:#f97316; --blue:#3b82f6; --yellow:#eab308;
+      --radius:14px; --radius-sm:8px; --shadow:0 4px 24px rgba(0,0,0,.5);
+    }
+    html { scroll-behavior: smooth; }
+    body { font-family:'Inter',sans-serif; background:var(--bg); color:var(--text); min-height:100vh; -webkit-font-smoothing:antialiased; }
+    a { color:inherit; text-decoration:none; }
+    ::-webkit-scrollbar { width:5px; } ::-webkit-scrollbar-thumb { background:var(--bg4); border-radius:99px; }
+
+    /* LOGIN */
+    #loginScreen { min-height:100vh; display:flex; align-items:center; justify-content:center; padding:20px; background:radial-gradient(ellipse 60% 50% at 50% 0%,rgba(124,58,237,.18),transparent); }
+    .login-box { background:var(--bg2); border:1px solid var(--border2); border-radius:var(--radius); padding:40px; width:100%; max-width:380px; box-shadow:var(--shadow); text-align:center; }
+    .login-icon { width:64px; height:64px; border-radius:var(--radius); background:var(--grad); display:flex; align-items:center; justify-content:center; font-size:1.8rem; margin:0 auto 20px; }
+    .login-box h1 { font-size:1.4rem; font-weight:800; margin-bottom:4px; }
+    .login-box p { color:var(--text2); font-size:0.85rem; margin-bottom:28px; }
+    .form-group { display:flex; flex-direction:column; gap:6px; text-align:left; margin-bottom:14px; }
+    .form-group label { font-size:0.78rem; font-weight:700; color:var(--text2); text-transform:uppercase; letter-spacing:.05em; }
+    .form-group input, .form-group textarea, .form-group select { background:var(--surface); border:1px solid var(--border); border-radius:var(--radius-sm); padding:11px 14px; color:var(--text); font-size:.9rem; outline:none; transition:.2s; width:100%; font-family:inherit; }
+    .form-group input:focus, .form-group textarea:focus, .form-group select:focus { border-color:var(--accent); box-shadow:0 0 0 3px rgba(124,58,237,.12); }
+    .form-group textarea { resize:vertical; min-height:80px; }
+    .btn-primary { display:flex; align-items:center; justify-content:center; gap:8px; background:var(--grad); color:#fff; border:none; border-radius:var(--radius-sm); padding:12px 24px; font-size:.9rem; font-weight:700; cursor:pointer; width:100%; transition:.2s; }
+    .btn-primary:hover { opacity:.88; }
+    .login-error { color:var(--red); font-size:.8rem; margin-top:8px; text-align:center; }
+
+    /* LAYOUT */
+    #adminApp { display:none; }
+    .admin-layout { display:flex; min-height:100vh; }
+
+    /* SIDEBAR */
+    .admin-sidebar { width:240px; flex-shrink:0; background:var(--bg2); border-right:1px solid var(--border); display:flex; flex-direction:column; position:fixed; left:0; top:0; bottom:0; z-index:100; overflow-y:auto; }
+    .admin-sidebar-header { padding:20px 16px; border-bottom:1px solid var(--border); }
+    .admin-logo { display:flex; align-items:center; gap:10px; margin-bottom:4px; }
+    .admin-logo-icon { width:32px; height:32px; border-radius:8px; background:var(--grad); display:flex; align-items:center; justify-content:center; font-size:.9rem; color:#fff; }
+    .admin-logo span { font-weight:800; font-size:1rem; }
+    .admin-badge { font-size:.65rem; background:rgba(239,68,68,.15); color:var(--red); border-radius:99px; padding:2px 8px; font-weight:700; display:inline-block; }
+    .version-tag { font-size:.6rem; color:var(--text3); margin-top:2px; }
+
+    .admin-nav { padding:12px 8px; flex:1; }
+    .nav-section { margin-bottom:20px; }
+    .nav-section-title { font-size:.68rem; font-weight:700; color:var(--text3); text-transform:uppercase; letter-spacing:.08em; padding:0 8px; margin-bottom:6px; }
+    .nav-item { display:flex; align-items:center; gap:10px; padding:9px 10px; border-radius:var(--radius-sm); font-size:.85rem; font-weight:500; color:var(--text2); cursor:pointer; transition:.2s; }
+    .nav-item:hover { background:var(--surface2); color:var(--text); }
+    .nav-item.active { background:rgba(124,58,237,.15); color:var(--accent3); }
+    .nav-item i { width:16px; text-align:center; }
+    .nav-badge { margin-left:auto; background:var(--red); color:#fff; border-radius:99px; font-size:.65rem; padding:1px 7px; font-weight:700; }
+
+    .admin-sidebar-footer { padding:14px; border-top:1px solid var(--border); }
+    .btn-logout { display:flex; align-items:center; gap:8px; width:100%; background:rgba(239,68,68,.1); border:1px solid rgba(239,68,68,.2); color:var(--red); border-radius:var(--radius-sm); padding:9px 12px; font-size:.82rem; font-weight:600; cursor:pointer; transition:.2s; }
+    .btn-logout:hover { background:rgba(239,68,68,.2); }
+
+    /* MAIN */
+    .admin-main { margin-left:240px; flex:1; display:flex; flex-direction:column; }
+    .admin-topbar { background:rgba(13,13,18,.9); backdrop-filter:blur(16px); border-bottom:1px solid var(--border); padding:0 24px; height:56px; display:flex; align-items:center; justify-content:space-between; position:sticky; top:0; z-index:50; }
+    .admin-topbar h2 { font-size:1rem; font-weight:700; }
+    .admin-topbar-right { display:flex; align-items:center; gap:10px; font-size:.8rem; color:var(--text2); }
+    .online-dot { width:8px; height:8px; border-radius:50%; background:var(--green); box-shadow:0 0 6px var(--green); display:inline-block; }
+
+    .admin-content { padding:24px; flex:1; }
+
+    /* STATS */
+    .admin-stats { display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:12px; margin-bottom:24px; }
+    .admin-stat { background:var(--bg2); border:1px solid var(--border); border-radius:var(--radius); padding:16px; display:flex; flex-direction:column; gap:4px; }
+    .admin-stat-val { font-size:1.6rem; font-weight:800; }
+    .admin-stat-lbl { font-size:.72rem; color:var(--text2); }
+    .admin-stat.purple .admin-stat-val { color:var(--accent3); }
+    .admin-stat.green  .admin-stat-val { color:var(--green); }
+    .admin-stat.blue   .admin-stat-val { color:var(--blue); }
+    .admin-stat.red    .admin-stat-val { color:var(--red); }
+    .admin-stat.orange .admin-stat-val { color:var(--orange); }
+
+    /* TABLE */
+    .table-card { background:var(--bg2); border:1px solid var(--border); border-radius:var(--radius); overflow:hidden; margin-bottom:20px; }
+    .table-header { display:flex; align-items:center; justify-content:space-between; padding:16px 20px; border-bottom:1px solid var(--border); gap:12px; flex-wrap:wrap; }
+    .table-header h3 { font-size:.95rem; font-weight:700; }
+    .table-toolbar { display:flex; gap:10px; align-items:center; flex-wrap:wrap; }
+    .search-mini { display:flex; align-items:center; gap:8px; background:var(--surface); border:1px solid var(--border); border-radius:var(--radius-sm); padding:7px 12px; }
+    .search-mini i { color:var(--text3); font-size:.8rem; }
+    .search-mini input { background:none; border:none; outline:none; color:var(--text); font-size:.82rem; width:160px; }
+    .filter-sel { background:var(--surface); border:1px solid var(--border); border-radius:var(--radius-sm); padding:7px 10px; color:var(--text); font-size:.82rem; outline:none; cursor:pointer; }
+    .btn-refresh { background:var(--surface); border:1px solid var(--border); border-radius:var(--radius-sm); padding:7px 12px; color:var(--text2); font-size:.8rem; cursor:pointer; transition:.2s; display:flex; align-items:center; gap:6px; }
+    .btn-refresh:hover { color:var(--text); background:var(--surface2); }
+
+    .data-table { width:100%; border-collapse:collapse; }
+    .data-table th { padding:11px 16px; font-size:.72rem; font-weight:700; color:var(--text3); text-transform:uppercase; letter-spacing:.05em; text-align:left; background:var(--surface); border-bottom:1px solid var(--border); white-space:nowrap; }
+    .data-table td { padding:12px 16px; font-size:.82rem; border-bottom:1px solid var(--border); vertical-align:middle; }
+    .data-table tr:last-child td { border-bottom:none; }
+    .data-table tr:hover td { background:var(--surface); }
+
+    .badge { display:inline-flex; align-items:center; gap:4px; padding:3px 9px; border-radius:99px; font-size:.68rem; font-weight:700; text-transform:uppercase; }
+    .badge.public    { background:rgba(34,197,94,.15);  color:var(--green); }
+    .badge.protected { background:rgba(239,68,68,.15);  color:var(--red); }
+    .badge.private   { background:rgba(107,114,128,.15);color:var(--text2); }
+    .badge.pinned    { background:rgba(234,179,8,.15); color:var(--yellow); }
+    .badge.banned    { background:rgba(239,68,68,.2); color:var(--red); }
+
+    .mono { font-family:'Courier New',monospace; font-size:.8rem; letter-spacing:.05em; }
+    .td-actions { display:flex; gap:6px; flex-wrap:wrap; }
+    .btn-action { display:flex; align-items:center; gap:5px; padding:5px 10px; border-radius:6px; font-size:.75rem; font-weight:600; cursor:pointer; transition:.2s; border:1px solid; }
+    .btn-view   { background:rgba(59,130,246,.1); border-color:rgba(59,130,246,.3); color:var(--blue); }
+    .btn-view:hover { background:rgba(59,130,246,.2); }
+    .btn-danger { background:rgba(239,68,68,.1);  border-color:rgba(239,68,68,.3);  color:var(--red); }
+    .btn-danger:hover { background:rgba(239,68,68,.2); }
+    .btn-warn   { background:rgba(249,115,22,.1); border-color:rgba(249,115,22,.3); color:var(--orange); }
+    .btn-warn:hover { background:rgba(249,115,22,.2); }
+    .btn-success{ background:rgba(34,197,94,.1);  border-color:rgba(34,197,94,.3);  color:var(--green); }
+    .btn-success:hover { background:rgba(34,197,94,.2); }
+    .btn-yellow { background:rgba(234,179,8,.1); border-color:rgba(234,179,8,.3); color:var(--yellow); }
+    .btn-yellow:hover { background:rgba(234,179,8,.2); }
+    .btn-purple { background:rgba(124,58,237,.1); border-color:rgba(124,58,237,.3); color:var(--accent3); }
+    .btn-purple:hover { background:rgba(124,58,237,.2); }
+
+    .online-indicator { display:flex; align-items:center; gap:5px; }
+    .dot { width:7px; height:7px; border-radius:50%; background:var(--text3); flex-shrink:0; }
+    .dot.on { background:var(--green); box-shadow:0 0 5px var(--green); }
+
+    /* PAGE SECTIONS */
+    .page-section { display:none; }
+    .page-section.active { display:block; }
+
+    /* MESSAGES PANEL */
+    .messages-panel { background:var(--bg2); border:1px solid var(--border); border-radius:var(--radius); }
+    .msg-panel-header { padding:14px 18px; border-bottom:1px solid var(--border); display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap; }
+    .msg-panel-header h3 { font-size:.9rem; font-weight:700; display:flex; align-items:center; gap:8px; }
+    .msg-back { background:var(--surface); border:1px solid var(--border); color:var(--text2); border-radius:var(--radius-sm); padding:6px 12px; font-size:.78rem; cursor:pointer; transition:.2s; }
+    .msg-back:hover { color:var(--text); }
+    .msg-search { display:flex; align-items:center; gap:8px; background:var(--surface); border:1px solid var(--border); border-radius:var(--radius-sm); padding:6px 12px; }
+    .msg-search input { background:none; border:none; outline:none; color:var(--text); font-size:.82rem; width:180px; }
+    .msg-list { max-height:520px; overflow-y:auto; padding:12px; display:flex; flex-direction:column; gap:6px; }
+    .admin-msg { background:var(--surface); border:1px solid var(--border); border-radius:var(--radius-sm); padding:10px 14px; display:flex; align-items:flex-start; justify-content:space-between; gap:10px; }
+    .admin-msg-info { flex:1; min-width:0; }
+    .admin-msg-sender { font-size:.75rem; font-weight:700; color:var(--accent3); margin-bottom:3px; }
+    .admin-msg-text { font-size:.85rem; word-break:break-word; line-height:1.4; }
+    .admin-msg-time { font-size:.68rem; color:var(--text3); margin-top:4px; }
+    .admin-msg-del { background:rgba(239,68,68,.1); border:1px solid rgba(239,68,68,.25); color:var(--red); border-radius:6px; padding:5px 8px; cursor:pointer; font-size:.75rem; transition:.2s; white-space:nowrap; flex-shrink:0; }
+    .admin-msg-del:hover { background:rgba(239,68,68,.25); }
+    .empty-state { padding:48px 20px; text-align:center; color:var(--text2); }
+    .empty-state i { font-size:2rem; margin-bottom:12px; opacity:.35; display:block; }
+
+    /* LOG */
+    .log-list { max-height:480px; overflow-y:auto; }
+    .log-item { padding:11px 18px; border-bottom:1px solid var(--border); display:flex; align-items:flex-start; gap:12px; font-size:.82rem; }
+    .log-item:last-child { border-bottom:none; }
+    .log-time { color:var(--text3); font-size:.72rem; white-space:nowrap; flex-shrink:0; font-family:monospace; }
+    .log-action { font-weight:700; color:var(--accent3); flex-shrink:0; font-size:.75rem; background:rgba(124,58,237,.12); padding:2px 8px; border-radius:4px; min-width:140px; }
+    .log-action.danger { color:var(--red); background:rgba(239,68,68,.12); }
+    .log-action.success { color:var(--green); background:rgba(34,197,94,.12); }
+    .log-detail { color:var(--text2); }
+
+    /* ONLINE USERS */
+    .online-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(240px,1fr)); gap:10px; }
+    .online-card { background:var(--bg2); border:1px solid var(--border); border-radius:var(--radius-sm); padding:14px; display:flex; align-items:center; justify-content:space-between; gap:10px; }
+    .online-card-info { display:flex; align-items:center; gap:10px; min-width:0; }
+    .online-avatar { width:34px; height:34px; border-radius:50%; background:var(--grad); display:flex; align-items:center; justify-content:center; font-size:.72rem; font-weight:700; color:#fff; flex-shrink:0; }
+    .online-name { font-weight:600; font-size:.85rem; }
+    .online-room { font-size:.72rem; color:var(--text3); }
+    .online-actions { display:flex; gap:5px; flex-shrink:0; }
+
+    /* SETTINGS CARD */
+    .settings-card { background:var(--bg2); border:1px solid var(--border); border-radius:var(--radius); padding:20px; margin-bottom:20px; }
+    .settings-card h3 { font-size:.95rem; font-weight:700; margin-bottom:16px; display:flex; align-items:center; gap:8px; }
+    .settings-row { display:flex; gap:12px; align-items:flex-end; flex-wrap:wrap; }
+    .settings-row .form-group { flex:1; min-width:200px; margin-bottom:0; }
+    .tag-list { display:flex; flex-wrap:wrap; gap:6px; margin-top:8px; }
+    .tag-item { display:flex; align-items:center; gap:5px; background:var(--surface); border:1px solid var(--border); border-radius:99px; padding:3px 10px; font-size:.78rem; }
+    .tag-remove { cursor:pointer; color:var(--red); font-size:.7rem; transition:.2s; }
+    .tag-remove:hover { opacity:.7; }
+
+    /* BROADCAST */
+    .broadcast-history { max-height:300px; overflow-y:auto; }
+    .bc-item { padding:10px 14px; border-bottom:1px solid var(--border); font-size:.82rem; }
+    .bc-item:last-child { border-bottom:none; }
+    .bc-time { font-size:.7rem; color:var(--text3); margin-top:3px; }
+
+    /* MODAL */
+    .modal-overlay { position:fixed; inset:0; z-index:500; background:rgba(0,0,0,.7); backdrop-filter:blur(6px); display:none; align-items:center; justify-content:center; padding:20px; }
+    .modal-overlay.open { display:flex; }
+    .modal-box { background:var(--bg2); border:1px solid var(--border2); border-radius:var(--radius); width:100%; max-width:480px; box-shadow:0 8px 48px rgba(0,0,0,.7); animation:scaleIn .2s ease; max-height:90vh; overflow-y:auto; }
+    @keyframes scaleIn { from{transform:scale(.93);opacity:0} to{transform:scale(1);opacity:1} }
+    .modal-header { padding:18px 20px 0; display:flex; align-items:center; justify-content:space-between; }
+    .modal-header h3 { font-size:1rem; font-weight:700; }
+    .modal-close-btn { background:var(--surface); border:1px solid var(--border); color:var(--text2); width:30px; height:30px; border-radius:6px; cursor:pointer; font-size:.85rem; display:flex; align-items:center; justify-content:center; }
+    .modal-body { padding:16px 20px; }
+    .modal-footer { padding:0 20px 20px; display:flex; gap:8px; justify-content:flex-end; }
+    .btn-ghost { background:var(--surface); border:1px solid var(--border); color:var(--text2); border-radius:var(--radius-sm); padding:8px 16px; font-size:.82rem; cursor:pointer; transition:.2s; }
+    .btn-ghost:hover { color:var(--text); }
+    .confirm-text { font-size:.88rem; color:var(--text2); line-height:1.5; }
+    .confirm-text strong { color:var(--red); }
+
+    /* TOAST */
+    .toast-container { position:fixed; bottom:20px; right:20px; z-index:9999; display:flex; flex-direction:column; gap:8px; }
+    .toast { background:var(--bg3); border:1px solid var(--border2); border-radius:var(--radius-sm); padding:11px 16px; display:flex; align-items:center; gap:10px; box-shadow:var(--shadow); font-size:.82rem; max-width:300px; animation:slideIn .3s ease; }
+    .toast.success { border-left:3px solid var(--green); }
+    .toast.error   { border-left:3px solid var(--red); }
+    .toast.info    { border-left:3px solid var(--accent); }
+    @keyframes slideIn { from{transform:translateX(100%);opacity:0} to{transform:translateX(0);opacity:1} }
+
+    /* SEARCH RESULTS */
+    .search-result-item { background:var(--surface); border:1px solid var(--border); border-radius:var(--radius-sm); padding:10px 14px; margin-bottom:6px; }
+    .search-result-meta { font-size:.72rem; color:var(--text3); margin-bottom:4px; display:flex; gap:10px; flex-wrap:wrap; }
+    .search-result-text { font-size:.85rem; line-height:1.4; }
+    .search-result-sender { font-weight:700; color:var(--accent3); }
+    .highlight { background:rgba(234,179,8,.25); color:var(--yellow); border-radius:2px; padding:0 2px; }
+
+    @media(max-width:768px) {
+      .admin-sidebar { width:100%; position:relative; height:auto; }
+      .admin-main { margin-left:0; }
+      .admin-layout { flex-direction:column; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- LOGIN -->
+<div id="loginScreen">
+  <div class="login-box">
+    <div class="login-icon">🔐</div>
+    <h1>Admin Panel</h1>
+    <p>AnonChat v1.3 — Restricted Access</p>
+    <div class="form-group">
+      <label>Admin Password</label>
+      <input type="password" id="loginPw" placeholder="Enter admin password" />
+    </div>
+    <button class="btn-primary" id="loginBtn">
+      <i class="fa-solid fa-right-to-bracket"></i> Login
+    </button>
+    <p class="login-error" id="loginError"></p>
+  </div>
+</div>
+
+<!-- ADMIN APP -->
+<div id="adminApp">
+  <div class="admin-layout">
+
+    <!-- SIDEBAR -->
+    <aside class="admin-sidebar">
+      <div class="admin-sidebar-header">
+        <div class="admin-logo">
+          <div class="admin-logo-icon"><i class="fa-solid fa-ghost"></i></div>
+          <span>AnonChat</span>
+        </div>
+        <span class="admin-badge">ADMIN</span>
+        <div class="version-tag">v1.3.0</div>
+      </div>
+      <nav class="admin-nav">
+        <div class="nav-section">
+          <div class="nav-section-title">Overview</div>
+          <div class="nav-item active" data-page="dashboard"><i class="fa-solid fa-gauge"></i> Dashboard</div>
+          <div class="nav-item" data-page="online"><i class="fa-solid fa-circle-dot"></i> Online Users <span class="nav-badge" id="navOnlineCount">0</span></div>
+        </div>
+        <div class="nav-section">
+          <div class="nav-section-title">Content</div>
+          <div class="nav-item" data-page="rooms"><i class="fa-solid fa-door-open"></i> All Rooms</div>
+          <div class="nav-item" data-page="messages"><i class="fa-solid fa-comments"></i> Messages</div>
+          <div class="nav-item" data-page="search"><i class="fa-solid fa-magnifying-glass"></i> Search Messages</div>
+        </div>
+        <div class="nav-section">
+          <div class="nav-section-title">Moderation</div>
+          <div class="nav-item" data-page="bans"><i class="fa-solid fa-ban"></i> Ban List</div>
+          <div class="nav-item" data-page="broadcast"><i class="fa-solid fa-bullhorn"></i> Broadcast</div>
+        </div>
+        <div class="nav-section">
+          <div class="nav-section-title">System</div>
+          <div class="nav-item" data-page="settings"><i class="fa-solid fa-gear"></i> Settings</div>
+          <div class="nav-item" data-page="log"><i class="fa-solid fa-scroll"></i> Action Log</div>
+        </div>
+      </nav>
+      <div class="admin-sidebar-footer">
+        <button class="btn-logout" id="logoutBtn"><i class="fa-solid fa-right-from-bracket"></i> Logout</button>
+      </div>
+    </aside>
+
+    <!-- MAIN -->
+    <main class="admin-main">
+      <div class="admin-topbar">
+        <h2 id="topbarTitle">Dashboard</h2>
+        <div class="admin-topbar-right">
+          <span class="online-dot"></span>
+          <span id="clockDisplay"></span>
+        </div>
+      </div>
+
+      <div class="admin-content">
+
+        <!-- DASHBOARD -->
+        <div class="page-section active" id="pageDashboard">
+          <div class="admin-stats" id="adminStats">
+            <div class="admin-stat purple"><div class="admin-stat-val" id="ds-totalRooms">—</div><div class="admin-stat-lbl">Total Rooms</div></div>
+            <div class="admin-stat green"><div class="admin-stat-val" id="ds-online">—</div><div class="admin-stat-lbl">Online Now</div></div>
+            <div class="admin-stat blue"><div class="admin-stat-val" id="ds-msgs">—</div><div class="admin-stat-lbl">Total Messages</div></div>
+            <div class="admin-stat orange"><div class="admin-stat-val" id="ds-public">—</div><div class="admin-stat-lbl">Public Rooms</div></div>
+            <div class="admin-stat red"><div class="admin-stat-val" id="ds-protected">—</div><div class="admin-stat-lbl">Protected</div></div>
+            <div class="admin-stat"><div class="admin-stat-val" id="ds-private">—</div><div class="admin-stat-lbl">Private</div></div>
+          </div>
+          <div class="table-card">
+            <div class="table-header">
+              <h3><i class="fa-solid fa-clock-rotate-left"></i> Recent Activity</h3>
+              <div class="table-toolbar">
+                <button class="btn-action btn-warn" onclick="exportData('rooms')"><i class="fa-solid fa-download"></i> Export</button>
+                <button class="btn-refresh" onclick="loadDashboard()"><i class="fa-solid fa-rotate"></i> Refresh</button>
+              </div>
+            </div>
+            <table class="data-table" id="dashRecentTable">
+              <thead><tr><th>Room</th><th>Type</th><th>Online</th><th>Messages</th><th>Last Active</th></tr></thead>
+              <tbody id="dashRecentBody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- ROOMS -->
+        <div class="page-section" id="pageRooms">
+          <div class="table-card">
+            <div class="table-header">
+              <h3><i class="fa-solid fa-door-open"></i> All Rooms</h3>
+              <div class="table-toolbar">
+                <div class="search-mini"><i class="fa-solid fa-magnifying-glass"></i>
+                  <input type="text" id="roomSearch" placeholder="Search…" oninput="loadAdminRooms()" /></div>
+                <select class="filter-sel" id="roomFilter" onchange="loadAdminRooms()">
+                  <option value="all">All Types</option>
+                  <option value="public">Public</option>
+                  <option value="protected">Protected</option>
+                  <option value="private">Private</option>
+                </select>
+                <button class="btn-refresh" onclick="loadAdminRooms()"><i class="fa-solid fa-rotate"></i></button>
+              </div>
+            </div>
+            <table class="data-table">
+              <thead><tr><th>Room Name</th><th>Code</th><th>Type</th><th>Owner</th><th>Online</th><th>Messages</th><th>Last Active</th><th>Actions</th></tr></thead>
+              <tbody id="adminRoomsBody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- MESSAGES -->
+        <div class="page-section" id="pageMessages">
+          <div id="msgRoomSelect">
+            <div class="table-card">
+              <div class="table-header">
+                <h3><i class="fa-solid fa-comments"></i> Select Room</h3>
+                <button class="btn-refresh" onclick="loadMsgRoomList()"><i class="fa-solid fa-rotate"></i></button>
+              </div>
+              <table class="data-table">
+                <thead><tr><th>Room</th><th>Type</th><th>Messages</th><th>Last Active</th><th>Action</th></tr></thead>
+                <tbody id="msgRoomListBody"></tbody>
+              </table>
+            </div>
+          </div>
+          <div id="msgViewer" style="display:none">
+            <div class="messages-panel">
+              <div class="msg-panel-header">
+                <h3 id="msgViewerTitle"><i class="fa-solid fa-comments"></i> Messages</h3>
+                <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+                  <div class="msg-search"><i class="fa-solid fa-magnifying-glass" style="color:var(--text3);font-size:.8rem"></i><input type="text" id="msgSearchInput" placeholder="Search in room…" oninput="filterMsgs()" /></div>
+                  <button class="btn-action btn-danger" id="clearAllMsgsBtn"><i class="fa-solid fa-trash"></i> Clear All</button>
+                  <button class="msg-back" onclick="closeMsgViewer()"><i class="fa-solid fa-arrow-left"></i> Back</button>
+                </div>
+              </div>
+              <div class="msg-list" id="msgListContent"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- SEARCH MESSAGES -->
+        <div class="page-section" id="pageSearch">
+          <div class="table-card">
+            <div class="table-header">
+              <h3><i class="fa-solid fa-magnifying-glass"></i> Search All Messages</h3>
+            </div>
+            <div style="padding:16px 20px;border-bottom:1px solid var(--border)">
+              <div style="display:flex;gap:10px">
+                <div class="search-mini" style="flex:1"><i class="fa-solid fa-magnifying-glass"></i>
+                  <input type="text" id="globalSearchInput" placeholder="Cari keyword di semua room…" style="width:100%" /></div>
+                <button class="btn-primary" style="width:auto;padding:8px 18px" onclick="doGlobalSearch()"><i class="fa-solid fa-search"></i> Search</button>
+              </div>
+              <p style="font-size:.75rem;color:var(--text3);margin-top:8px" id="searchResultCount"></p>
+            </div>
+            <div id="globalSearchResults" style="padding:12px;max-height:600px;overflow-y:auto">
+              <div class="empty-state"><i class="fa-solid fa-magnifying-glass"></i>Masukkan keyword untuk cari pesan</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- BAN LIST -->
+        <div class="page-section" id="pageBans">
+          <div class="settings-card">
+            <h3><i class="fa-solid fa-ban" style="color:var(--red)"></i> Ban User</h3>
+            <div class="settings-row">
+              <div class="form-group">
+                <label>Username to Ban</label>
+                <input type="text" id="banInput" placeholder="Enter username…" />
+              </div>
+              <button class="btn-action btn-danger" style="height:42px;padding:0 18px" onclick="doBanUser()"><i class="fa-solid fa-ban"></i> Ban</button>
+            </div>
+          </div>
+          <div class="table-card">
+            <div class="table-header">
+              <h3><i class="fa-solid fa-list"></i> Banned Users</h3>
+              <button class="btn-refresh" onclick="loadBans()"><i class="fa-solid fa-rotate"></i></button>
+            </div>
+            <div id="banListContent" style="padding:12px 20px">
+              <div class="empty-state"><i class="fa-solid fa-ban"></i>No banned users</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- BROADCAST -->
+        <div class="page-section" id="pageBroadcast">
+          <div class="settings-card">
+            <h3><i class="fa-solid fa-bullhorn" style="color:var(--orange)"></i> Send Broadcast</h3>
+            <p style="font-size:.82rem;color:var(--text2);margin-bottom:14px">Kirim pesan ke semua user yang sedang online di semua room.</p>
+            <div class="form-group">
+              <label>Message</label>
+              <textarea id="broadcastInput" placeholder="Tulis pesan broadcast…" rows="3"></textarea>
+            </div>
+            <button class="btn-primary" onclick="doBroadcast()"><i class="fa-solid fa-paper-plane"></i> Send Broadcast</button>
+          </div>
+          <div class="table-card">
+            <div class="table-header">
+              <h3><i class="fa-solid fa-history"></i> Broadcast History</h3>
+              <button class="btn-refresh" onclick="loadBroadcastHistory()"><i class="fa-solid fa-rotate"></i></button>
+            </div>
+            <div class="broadcast-history" id="broadcastHistory">
+              <div class="empty-state"><i class="fa-solid fa-bullhorn"></i>No broadcasts sent</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- SETTINGS -->
+        <div class="page-section" id="pageSettings">
+          <div class="settings-card">
+            <h3><i class="fa-solid fa-lock" style="color:var(--accent3)"></i> Change Admin Password</h3>
+            <div class="settings-row">
+              <div class="form-group">
+                <label>New Password</label>
+                <input type="password" id="newPwInput" placeholder="Min. 6 karakter" />
+              </div>
+              <div class="form-group">
+                <label>Confirm Password</label>
+                <input type="password" id="confirmPwInput" placeholder="Ulangi password" />
+              </div>
+              <button class="btn-action btn-purple" style="height:42px;padding:0 18px" onclick="changePassword()"><i class="fa-solid fa-check"></i> Save</button>
+            </div>
+          </div>
+          <div class="settings-card">
+            <h3><i class="fa-solid fa-filter" style="color:var(--orange)"></i> Word Blacklist</h3>
+            <p style="font-size:.82rem;color:var(--text2);margin-bottom:14px">Kata-kata ini akan otomatis disensor menjadi *** di semua pesan.</p>
+            <div style="display:flex;gap:10px;margin-bottom:12px">
+              <input type="text" id="blacklistInput" placeholder="Tambah kata…" class="form-group" style="flex:1;padding:9px 12px;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-sm);color:var(--text);outline:none" />
+              <button class="btn-action btn-warn" style="padding:0 16px" onclick="addBlacklistWord()"><i class="fa-solid fa-plus"></i> Add</button>
+            </div>
+            <div class="tag-list" id="blacklistTags"></div>
+            <button class="btn-primary" style="margin-top:14px" onclick="saveBlacklist()"><i class="fa-solid fa-save"></i> Save Blacklist</button>
+          </div>
+          <div class="settings-card">
+            <h3><i class="fa-solid fa-download" style="color:var(--blue)"></i> Export Data</h3>
+            <div style="display:flex;gap:10px;flex-wrap:wrap">
+              <button class="btn-action btn-view" onclick="exportData('rooms')"><i class="fa-solid fa-door-open"></i> Export Rooms (JSON)</button>
+              <button class="btn-action btn-view" onclick="exportData('log')"><i class="fa-solid fa-scroll"></i> Export Action Log (JSON)</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- ONLINE -->
+        <div class="page-section" id="pageOnline">
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;">
+            <h3 style="font-size:.95rem;font-weight:700;">Online Users (<span id="onlineTotal">0</span>)</h3>
+            <button class="btn-refresh" onclick="loadOnlineUsers()"><i class="fa-solid fa-rotate"></i> Refresh</button>
+          </div>
+          <div class="online-grid" id="onlineGrid"></div>
+        </div>
+
+        <!-- LOG -->
+        <div class="page-section" id="pageLog">
+          <div class="table-card">
+            <div class="table-header">
+              <h3><i class="fa-solid fa-scroll"></i> Action Log</h3>
+              <div class="table-toolbar">
+                <div class="search-mini"><i class="fa-solid fa-magnifying-glass"></i>
+                  <input type="text" id="logFilter" placeholder="Filter log…" oninput="loadLog()" /></div>
+                <button class="btn-action btn-view" onclick="exportData('log')"><i class="fa-solid fa-download"></i> Export</button>
+                <button class="btn-refresh" onclick="loadLog()"><i class="fa-solid fa-rotate"></i></button>
+              </div>
+            </div>
+            <div class="log-list" id="logList"></div>
+          </div>
+        </div>
+
+      </div><!-- /admin-content -->
+    </main>
+  </div><!-- /admin-layout -->
+</div><!-- /adminApp -->
+
+<!-- CONFIRM MODAL -->
+<div class="modal-overlay" id="confirmModal">
+  <div class="modal-box">
+    <div class="modal-header">
+      <h3 id="confirmTitle">Confirm Action</h3>
+      <button class="modal-close-btn" onclick="closeConfirm()"><i class="fa-solid fa-xmark"></i></button>
+    </div>
+    <div class="modal-body"><p class="confirm-text" id="confirmText"></p></div>
+    <div class="modal-footer">
+      <button class="btn-ghost" onclick="closeConfirm()">Cancel</button>
+      <button class="btn-action btn-danger" id="confirmOkBtn">Confirm</button>
+    </div>
+  </div>
+</div>
+
+<!-- EDIT ROOM MODAL -->
+<div class="modal-overlay" id="editRoomModal">
+  <div class="modal-box">
+    <div class="modal-header">
+      <h3>Edit Room</h3>
+      <button class="modal-close-btn" onclick="closeEditRoom()"><i class="fa-solid fa-xmark"></i></button>
+    </div>
+    <div class="modal-body">
+      <input type="hidden" id="editRoomCode" />
+      <div class="form-group"><label>Room Name</label><input type="text" id="editRoomName" /></div>
+      <div class="form-group"><label>Room Type</label>
+        <select id="editRoomType">
+          <option value="public">Public</option>
+          <option value="protected">Protected</option>
+          <option value="private">Private</option>
+        </select>
+      </div>
+      <div class="form-group"><label>Max Users</label><input type="number" id="editMaxUsers" min="1" max="500" /></div>
+      <div class="form-group"><label>New Password (kosongkan jika tidak diubah)</label><input type="password" id="editRoomPw" placeholder="Ganti password…" /></div>
+      <div class="form-group">
+        <label style="display:flex;align-items:center;gap:8px;cursor:pointer">
+          <input type="checkbox" id="editClearPw" /> Clear Password (hapus password)
+        </label>
+      </div>
+      <div class="form-group"><label>Announcement (kosongkan untuk hapus)</label><textarea id="editAnnouncement" rows="2" placeholder="Pesan pengumuman di room…"></textarea></div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-ghost" onclick="closeEditRoom()">Cancel</button>
+      <button class="btn-primary" style="width:auto" onclick="saveEditRoom()"><i class="fa-solid fa-save"></i> Save Changes</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast-container" id="toastContainer"></div>
+
+<script>
+let adminToken = null;
+let currentMsgRoom = null;
+let confirmCallback = null;
+let blacklistWords = [];
+let allMsgsCache = [];
+
+// ─── UTILS ──────────────────────────────────────────────
+function $(id) { return document.getElementById(id); }
+function toast(msg, type='info') {
+  const c = $('toastContainer'); if(!c) return;
+  const icons = {success:'✅',error:'❌',info:'ℹ️'};
+  const el = document.createElement('div');
+  el.className = `toast ${type}`;
+  el.innerHTML = `<span>${icons[type]||'ℹ️'}</span><span>${msg}</span>`;
+  c.appendChild(el);
+  setTimeout(() => el.remove(), 3200);
+}
+function escHtml(str) {
+  return String(str).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+function timeAgo(ts) {
+  const d=new Date(ts), now=new Date(), diff=Math.floor((now-d)/60000);
+  if(diff<1) return 'just now';
+  if(diff<60) return diff+'m ago';
+  const h=Math.floor(diff/60);
+  if(h<24) return h+'h ago';
+  return Math.floor(h/24)+'d ago';
+}
+function fmtTime(ts) { return new Date(ts).toLocaleString(); }
+function avatarInit(name) { return String(name||'?').slice(0,2).toUpperCase(); }
+
+async function api(method, path, body) {
+  const opts = { method, headers: { 'Content-Type':'application/json', 'x-admin-token': adminToken||'' } };
+  if(body) opts.body = JSON.stringify(body);
+  const r = await fetch(path, opts);
+  const d = await r.json();
+  if(!r.ok) throw new Error(d.error || 'Request failed');
+  return d;
+}
+
+function confirm2(title, text, cb, okLabel='Confirm', okClass='btn-danger') {
+  $('confirmTitle').textContent = title;
+  $('confirmText').innerHTML = text;
+  confirmCallback = cb;
+  const btn = $('confirmOkBtn');
+  btn.textContent = okLabel;
+  btn.className = `btn-action ${okClass}`;
+  $('confirmModal').classList.add('open');
+}
+function closeConfirm() { $('confirmModal').classList.remove('open'); confirmCallback=null; }
+$('confirmOkBtn').onclick = () => { if(confirmCallback) confirmCallback(); closeConfirm(); };
+$('confirmModal').addEventListener('click', e => { if(e.target===$('confirmModal')) closeConfirm(); });
+$('editRoomModal').addEventListener('click', e => { if(e.target===$('editRoomModal')) closeEditRoom(); });
+
+// ─── CLOCK ──────────────────────────────────────────────
+function updateClock() { $('clockDisplay').textContent = new Date().toLocaleTimeString(); }
+setInterval(updateClock, 1000); updateClock();
+
+// ─── LOGIN ──────────────────────────────────────────────
+$('loginBtn').onclick = async () => {
+  const pw = $('loginPw').value;
+  $('loginError').textContent = '';
+  if(!pw) { $('loginError').textContent='Enter password'; return; }
+  $('loginBtn').disabled = true; $('loginBtn').textContent = 'Logging in…';
+  try {
+    const d = await api('POST', '/api/admin/login', { password: pw });
+    adminToken = d.token;
+    $('loginScreen').style.display = 'none';
+    $('adminApp').style.display = 'block';
+    loadDashboard();
+    startAutoRefresh();
+  } catch(e) { $('loginError').textContent = e.message; }
+  finally { $('loginBtn').disabled=false; $('loginBtn').innerHTML='<i class="fa-solid fa-right-to-bracket"></i> Login'; }
+};
+$('loginPw').addEventListener('keydown', e => { if(e.key==='Enter') $('loginBtn').click(); });
+
+// ─── LOGOUT ─────────────────────────────────────────────
+$('logoutBtn').onclick = async () => {
+  try { await api('POST','/api/admin/logout'); } catch{}
+  adminToken=null;
+  $('adminApp').style.display='none';
+  $('loginScreen').style.display='flex';
+  $('loginPw').value='';
+};
+
+// ─── NAV ────────────────────────────────────────────────
+const pageTitles = {
+  dashboard:'Dashboard', rooms:'All Rooms', messages:'Messages', search:'Search Messages',
+  online:'Online Users', log:'Action Log', bans:'Ban List', broadcast:'Broadcast', settings:'Settings'
+};
+document.querySelectorAll('.nav-item[data-page]').forEach(item => {
+  item.addEventListener('click', () => {
+    document.querySelectorAll('.nav-item').forEach(i=>i.classList.remove('active'));
+    document.querySelectorAll('.page-section').forEach(p=>p.classList.remove('active'));
+    item.classList.add('active');
+    $('page'+capitalize(item.dataset.page)).classList.add('active');
+    $('topbarTitle').textContent = pageTitles[item.dataset.page]||'';
+    if(item.dataset.page==='dashboard') loadDashboard();
+    if(item.dataset.page==='rooms') loadAdminRooms();
+    if(item.dataset.page==='messages') { closeMsgViewer(); loadMsgRoomList(); }
+    if(item.dataset.page==='online') loadOnlineUsers();
+    if(item.dataset.page==='log') loadLog();
+    if(item.dataset.page==='bans') loadBans();
+    if(item.dataset.page==='broadcast') loadBroadcastHistory();
+    if(item.dataset.page==='settings') loadSettings();
+  });
+});
+function capitalize(s) { return s.charAt(0).toUpperCase()+s.slice(1); }
+
+// ─── AUTO REFRESH ────────────────────────────────────────
+function startAutoRefresh() {
+  setInterval(() => {
+    const activePage = document.querySelector('.page-section.active');
+    if(!activePage) return;
+    if(activePage.id==='pageDashboard') loadDashboard();
+    if(activePage.id==='pageOnline') loadOnlineUsers();
+  }, 8000);
+}
+
+// ─── DASHBOARD ───────────────────────────────────────────
+async function loadDashboard() {
+  try {
+    const [stats, rooms] = await Promise.all([api('GET','/api/admin/stats'), api('GET','/api/admin/rooms')]);
+    $('ds-totalRooms').textContent = stats.totalRooms;
+    $('ds-online').textContent = stats.totalOnline;
+    $('ds-msgs').textContent = stats.totalMessages;
+    $('ds-public').textContent = stats.publicCount;
+    $('ds-protected').textContent = stats.protectedCount;
+    $('ds-private').textContent = stats.privateCount;
+    $('navOnlineCount').textContent = stats.totalOnline;
+    const tbody = $('dashRecentBody');
+    const recent = (rooms.rooms||[]).slice(0,10);
+    tbody.innerHTML = recent.length ? recent.map(r=>`
+      <tr>
+        <td><b>${escHtml(r.roomName)}</b>${r.pinned?'<span class="badge pinned" style="margin-left:6px">📌 Pinned</span>':''}<br><span class="mono" style="font-size:.7rem;color:var(--text3)">${r.roomCode}</span></td>
+        <td><span class="badge ${r.roomType}">${r.roomType}</span></td>
+        <td><div class="online-indicator"><div class="dot ${r.onlineUsers>0?'on':''}"></div>${r.onlineUsers}</div></td>
+        <td>${r.totalMessages}</td>
+        <td style="color:var(--text2);font-size:.78rem">${timeAgo(r.lastActivity)}</td>
+      </tr>
+    `).join('') : '<tr><td colspan="5"><div class="empty-state"><i class="fa-solid fa-ghost"></i>No rooms yet</div></td></tr>';
+  } catch(e) { toast(e.message,'error'); }
+}
+
+// ─── ROOMS ───────────────────────────────────────────────
+async function loadAdminRooms() {
+  const search = $('roomSearch')?.value||'';
+  const filter = $('roomFilter')?.value||'all';
+  try {
+    const d = await api('GET',`/api/admin/rooms?search=${encodeURIComponent(search)}&filter=${filter}`);
+    const tbody = $('adminRoomsBody');
+    tbody.innerHTML = (d.rooms||[]).length ? (d.rooms||[]).map(r=>`
+      <tr>
+        <td><b>${escHtml(r.roomName)}</b>${r.pinned?'<span class="badge pinned" style="margin-left:5px">📌</span>':''}</td>
+        <td><span class="mono">${r.roomCode}</span></td>
+        <td><span class="badge ${r.roomType}">${r.roomType}${r.hasPassword?' 🔒':''}</span></td>
+        <td style="color:var(--text2)">${escHtml(r.ownerName)}</td>
+        <td><div class="online-indicator"><div class="dot ${r.onlineUsers>0?'on':''}"></div>${r.onlineUsers}</div></td>
+        <td>${r.totalMessages}</td>
+        <td style="color:var(--text2);font-size:.78rem">${timeAgo(r.lastActivity)}</td>
+        <td>
+          <div class="td-actions">
+            <button class="btn-action btn-view" onclick="viewRoomMessages('${r.roomCode}','${escHtml(r.roomName)}')"><i class="fa-solid fa-eye"></i> Msgs</button>
+            <button class="btn-action btn-warn" onclick="openEditRoom('${r.roomCode}','${escHtml(r.roomName)}','${r.roomType}',${r.maxUsers||50},'${escHtml(r.announcement||'')}')"><i class="fa-solid fa-pen"></i> Edit</button>
+            <button class="btn-action ${r.pinned?'btn-success':'btn-yellow'}" onclick="togglePin('${r.roomCode}','${escHtml(r.roomName)}')"><i class="fa-solid fa-thumbtack"></i> ${r.pinned?'Unpin':'Pin'}</button>
+            <button class="btn-action btn-danger" onclick="deleteRoom('${r.roomCode}','${escHtml(r.roomName)}')"><i class="fa-solid fa-trash"></i></button>
+          </div>
+        </td>
+      </tr>
+    `).join('') : '<tr><td colspan="8"><div class="empty-state"><i class="fa-solid fa-ghost"></i>No rooms found</div></td></tr>';
+  } catch(e) { toast(e.message,'error'); }
+}
+
+function deleteRoom(code, name) {
+  confirm2('Delete Room', `Hapus room <strong>${name}</strong>? Semua pesan akan hilang dan semua user akan dikick.`, async () => {
+    try {
+      await api('DELETE',`/api/admin/rooms/${code}`);
+      toast(`Room "${name}" deleted`,'success');
+      loadAdminRooms(); loadDashboard();
+    } catch(e) { toast(e.message,'error'); }
+  });
+}
+
+async function togglePin(code, name) {
+  try {
+    const d = await api('POST',`/api/admin/rooms/${code}/pin`);
+    toast(`Room "${name}" ${d.pinned?'pinned 📌':'unpinned'}`,'success');
+    loadAdminRooms();
+  } catch(e) { toast(e.message,'error'); }
+}
+
+function openEditRoom(code, name, type, maxU, ann) {
+  $('editRoomCode').value = code;
+  $('editRoomName').value = name;
+  $('editRoomType').value = type;
+  $('editMaxUsers').value = maxU;
+  $('editAnnouncement').value = ann || '';
+  $('editRoomPw').value = '';
+  $('editClearPw').checked = false;
+  $('editRoomModal').classList.add('open');
+}
+function closeEditRoom() { $('editRoomModal').classList.remove('open'); }
+async function saveEditRoom() {
+  const code = $('editRoomCode').value;
+  const body = {
+    roomName: $('editRoomName').value,
+    roomType: $('editRoomType').value,
+    maxUsers: parseInt($('editMaxUsers').value)||50,
+    clearPassword: $('editClearPw').checked,
+  };
+  const pw = $('editRoomPw').value;
+  if(pw) body.newPassword = pw;
+  try {
+    await api('PATCH',`/api/admin/rooms/${code}`, body);
+    const ann = $('editAnnouncement').value;
+    await api('POST',`/api/admin/rooms/${code}/announcement`, { text: ann });
+    toast('Room updated!','success');
+    closeEditRoom();
+    loadAdminRooms();
+  } catch(e) { toast(e.message,'error'); }
+}
+
+// ─── MESSAGES ────────────────────────────────────────────
+async function loadMsgRoomList() {
+  try {
+    const d = await api('GET','/api/admin/rooms');
+    const tbody = $('msgRoomListBody');
+    tbody.innerHTML = (d.rooms||[]).length ? (d.rooms||[]).map(r=>`
+      <tr>
+        <td><b>${escHtml(r.roomName)}</b><br><span class="mono" style="font-size:.7rem;color:var(--text3)">${r.roomCode}</span></td>
+        <td><span class="badge ${r.roomType}">${r.roomType}</span></td>
+        <td>${r.totalMessages}</td>
+        <td style="color:var(--text2);font-size:.78rem">${timeAgo(r.lastActivity)}</td>
+        <td><button class="btn-action btn-view" onclick="viewRoomMessages('${r.roomCode}','${escHtml(r.roomName)}')"><i class="fa-solid fa-eye"></i> View</button></td>
+      </tr>
+    `).join('') : '<tr><td colspan="5"><div class="empty-state"><i class="fa-solid fa-ghost"></i>No rooms</div></td></tr>';
+  } catch(e) { toast(e.message,'error'); }
+}
+
+async function viewRoomMessages(code, name) {
+  document.querySelectorAll('.nav-item').forEach(i=>i.classList.remove('active'));
+  document.querySelectorAll('.page-section').forEach(p=>p.classList.remove('active'));
+  document.querySelector('.nav-item[data-page="messages"]').classList.add('active');
+  $('pageMessages').classList.add('active');
+  $('topbarTitle').textContent = 'Messages';
+  currentMsgRoom = code;
+  $('msgSearchInput').value = '';
+  $('msgRoomSelect').style.display = 'none';
+  $('msgViewer').style.display = 'block';
+  $('msgViewerTitle').innerHTML = `<i class="fa-solid fa-comments"></i> ${escHtml(name)}`;
+  $('clearAllMsgsBtn').onclick = () => {
+    confirm2('Clear All Messages', `Hapus <strong>SEMUA</strong> pesan di <strong>${name}</strong>?`, async () => {
+      try {
+        await api('DELETE',`/api/admin/rooms/${code}/messages`);
+        toast('All messages cleared','success');
+        viewRoomMessages(code, name);
+      } catch(e) { toast(e.message,'error'); }
+    });
+  };
+  try {
+    const d = await api('GET',`/api/admin/rooms/${code}/messages`);
+    allMsgsCache = (d.messages||[]).slice().reverse();
+    renderMsgs(allMsgsCache, code);
+  } catch(e) { toast(e.message,'error'); }
+}
+
+function renderMsgs(msgs, code) {
+  $('msgListContent').innerHTML = msgs.length ? msgs.map(m=>`
+    <div class="admin-msg" data-id="${m.id}">
+      <div class="admin-msg-info">
+        <div class="admin-msg-sender">${escHtml(m.sender)}${m.edited?' <span style="color:var(--text3);font-weight:400;font-size:.7rem">(edited)</span>':''}</div>
+        <div class="admin-msg-text">${escHtml(m.text)}</div>
+        <div class="admin-msg-time">${fmtTime(m.timestamp)}</div>
+      </div>
+      <button class="admin-msg-del" onclick="deleteMessage('${code}','${m.id}',this)">
+        <i class="fa-solid fa-trash"></i>
+      </button>
+    </div>
+  `).join('') : '<div class="empty-state"><i class="fa-solid fa-comment-slash"></i>No messages</div>';
+}
+
+function filterMsgs() {
+  const q = ($('msgSearchInput').value||'').toLowerCase();
+  if(!q) { renderMsgs(allMsgsCache, currentMsgRoom); return; }
+  const filtered = allMsgsCache.filter(m =>
+    m.text.toLowerCase().includes(q) || (m.sender||'').toLowerCase().includes(q)
+  );
+  renderMsgs(filtered, currentMsgRoom);
+}
+
+function closeMsgViewer() {
+  currentMsgRoom = null;
+  allMsgsCache = [];
+  $('msgRoomSelect').style.display = 'block';
+  $('msgViewer').style.display = 'none';
+  loadMsgRoomList();
+}
+
+async function deleteMessage(roomCode, msgId, btn) {
+  confirm2('Delete Message','Hapus pesan ini permanen?', async () => {
+    try {
+      await api('DELETE',`/api/admin/rooms/${roomCode}/messages/${msgId}`);
+      btn.closest('.admin-msg').remove();
+      toast('Message deleted','success');
+    } catch(e) { toast(e.message,'error'); }
+  });
+}
+
+// ─── GLOBAL SEARCH ───────────────────────────────────────
+async function doGlobalSearch() {
+  const q = $('globalSearchInput').value.trim();
+  if(!q) return;
+  $('searchResultCount').textContent = 'Searching…';
+  $('globalSearchResults').innerHTML = '<div class="empty-state"><i class="fa-solid fa-spinner fa-spin"></i>Searching...</div>';
+  try {
+    const d = await api('GET',`/api/admin/messages/search?q=${encodeURIComponent(q)}`);
+    const results = d.results||[];
+    $('searchResultCount').textContent = `${d.total} result(s) found${d.total>200?' (showing first 200)':''}`;
+    if(!results.length) {
+      $('globalSearchResults').innerHTML = '<div class="empty-state"><i class="fa-solid fa-comment-slash"></i>No messages found</div>';
+      return;
+    }
+    const hl = (str) => escHtml(str).replace(new RegExp(escHtml(q),'gi'), m=>`<span class="highlight">${m}</span>`);
+    $('globalSearchResults').innerHTML = results.map(m=>`
+      <div class="search-result-item">
+        <div class="search-result-meta">
+          <span class="search-result-sender">${escHtml(m.sender)}</span>
+          <span>Room: <b>${escHtml(m.roomName)}</b> <span class="mono">(${m.roomCode})</span></span>
+          <span>${fmtTime(m.timestamp)}</span>
+          <button class="btn-action btn-danger" style="padding:2px 8px;font-size:.7rem" onclick="deleteMessageGlobal('${m.roomCode}','${m.id}',this)"><i class="fa-solid fa-trash"></i></button>
+        </div>
+        <div class="search-result-text">${hl(m.text)}</div>
+      </div>
+    `).join('');
+  } catch(e) { toast(e.message,'error'); }
+}
+$('globalSearchInput').addEventListener('keydown', e => { if(e.key==='Enter') doGlobalSearch(); });
+
+async function deleteMessageGlobal(roomCode, msgId, btn) {
+  confirm2('Delete Message','Hapus pesan ini?', async () => {
+    try {
+      await api('DELETE',`/api/admin/rooms/${roomCode}/messages/${msgId}`);
+      btn.closest('.search-result-item').remove();
+      toast('Deleted','success');
+    } catch(e) { toast(e.message,'error'); }
+  });
+}
+
+// ─── ONLINE USERS ────────────────────────────────────────
+async function loadOnlineUsers() {
+  try {
+    const d = await api('GET','/api/admin/online');
+    $('onlineTotal').textContent = d.total;
+    $('navOnlineCount').textContent = d.total;
+    const grid = $('onlineGrid');
+    grid.innerHTML = (d.users||[]).length ? (d.users||[]).map(u=>`
+      <div class="online-card">
+        <div class="online-card-info">
+          <div class="online-avatar">${avatarInit(u.userName)}</div>
+          <div>
+            <div class="online-name">${escHtml(u.userName)}</div>
+            <div class="online-room">Room: <span class="mono" style="font-size:.7rem">${u.roomCode}</span></div>
+          </div>
+        </div>
+        <div class="online-actions">
+          <button class="btn-action btn-warn" title="Kick" onclick="kickUser('${u.roomCode}','${escHtml(u.userName)}')"><i class="fa-solid fa-sign-out-alt"></i> Kick</button>
+          <button class="btn-action btn-danger" title="Ban" onclick="banUserFromCard('${escHtml(u.userName)}')"><i class="fa-solid fa-ban"></i> Ban</button>
+        </div>
+      </div>
+    `).join('') : '<div class="empty-state" style="grid-column:1/-1"><i class="fa-solid fa-ghost"></i>No users online</div>';
+  } catch(e) { toast(e.message,'error'); }
+}
+
+async function kickUser(roomCode, userName) {
+  confirm2('Kick User', `Remove <strong>${userName}</strong> dari room <strong>${roomCode}</strong>?`, async () => {
+    try {
+      const d = await api('POST',`/api/admin/rooms/${roomCode}/kick`,{ userName });
+      toast(`Kicked ${d.kicked} connection(s) for "${userName}"`,'success');
+      loadOnlineUsers();
+    } catch(e) { toast(e.message,'error'); }
+  });
+}
+
+async function banUserFromCard(userName) {
+  confirm2('Ban User', `Ban <strong>${userName}</strong>? User akan dikick dan tidak bisa join lagi.`, async () => {
+    try {
+      const d = await api('POST','/api/admin/ban',{ userName });
+      toast(`"${userName}" banned (kicked ${d.kicked})`,'success');
+      loadOnlineUsers();
+    } catch(e) { toast(e.message,'error'); }
+  }, 'Ban', 'btn-danger');
+}
+
+// ─── BANS ────────────────────────────────────────────────
+async function loadBans() {
+  try {
+    const d = await api('GET','/api/admin/bans');
+    const el = $('banListContent');
+    el.innerHTML = (d.bannedNames||[]).length
+      ? '<div class="tag-list">'+d.bannedNames.map(n=>`<div class="tag-item"><span class="badge banned"><i class="fa-solid fa-ban"></i> ${escHtml(n)}</span><span class="tag-remove" onclick="unbanUser('${escHtml(n)}')"><i class="fa-solid fa-xmark"></i> Unban</span></div>`).join('')+'</div>'
+      : '<div class="empty-state"><i class="fa-solid fa-ban"></i>No banned users</div>';
+  } catch(e) { toast(e.message,'error'); }
+}
+
+async function doBanUser() {
+  const name = $('banInput').value.trim();
+  if(!name) return;
+  try {
+    const d = await api('POST','/api/admin/ban',{ userName: name });
+    toast(`"${name}" banned (kicked ${d.kicked})`,'success');
+    $('banInput').value='';
+    loadBans();
+  } catch(e) { toast(e.message,'error'); }
+}
+
+async function unbanUser(name) {
+  try {
+    await api('DELETE',`/api/admin/ban/${encodeURIComponent(name)}`);
+    toast(`"${name}" unbanned`,'success');
+    loadBans();
+  } catch(e) { toast(e.message,'error'); }
+}
+
+// ─── BROADCAST ────────────────────────────────────────────
+async function doBroadcast() {
+  const msg = $('broadcastInput').value.trim();
+  if(!msg) return;
+  confirm2('Send Broadcast', `Kirim pesan ini ke <strong>semua user online</strong>?<br><br>"${escHtml(msg)}"`, async () => {
+    try {
+      await api('POST','/api/admin/broadcast',{ message: msg });
+      toast('Broadcast sent!','success');
+      $('broadcastInput').value='';
+      loadBroadcastHistory();
+    } catch(e) { toast(e.message,'error'); }
+  }, 'Send', 'btn-success');
+}
+
+async function loadBroadcastHistory() {
+  try {
+    const d = await api('GET','/api/admin/broadcast-history');
+    const el = $('broadcastHistory');
+    el.innerHTML = (d.history||[]).length
+      ? d.history.map(b=>`<div class="bc-item"><div>${escHtml(b.text)}</div><div class="bc-time">${fmtTime(b.timestamp)}</div></div>`).join('')
+      : '<div class="empty-state"><i class="fa-solid fa-bullhorn"></i>No broadcasts sent</div>';
+  } catch(e) { toast(e.message,'error'); }
+}
+
+// ─── SETTINGS ────────────────────────────────────────────
+async function loadSettings() {
+  try {
+    const d = await api('GET','/api/admin/blacklist');
+    blacklistWords = d.wordBlacklist||[];
+    renderBlacklistTags();
+  } catch(e) { toast(e.message,'error'); }
+}
+
+function renderBlacklistTags() {
+  $('blacklistTags').innerHTML = blacklistWords.length
+    ? blacklistWords.map((w,i)=>`<div class="tag-item">${escHtml(w)}<span class="tag-remove" onclick="removeBlacklistWord(${i})"><i class="fa-solid fa-xmark"></i></span></div>`).join('')
+    : '<span style="font-size:.78rem;color:var(--text3)">No words added</span>';
+}
+function addBlacklistWord() {
+  const w = $('blacklistInput').value.trim();
+  if(!w||blacklistWords.includes(w)) return;
+  blacklistWords.push(w);
+  $('blacklistInput').value='';
+  renderBlacklistTags();
+}
+function removeBlacklistWord(idx) { blacklistWords.splice(idx,1); renderBlacklistTags(); }
+async function saveBlacklist() {
+  try {
+    await api('POST','/api/admin/blacklist',{ words: blacklistWords });
+    toast('Blacklist saved!','success');
+  } catch(e) { toast(e.message,'error'); }
+}
+$('blacklistInput').addEventListener('keydown', e => { if(e.key==='Enter') addBlacklistWord(); });
+
+async function changePassword() {
+  const np = $('newPwInput').value;
+  const cp = $('confirmPwInput').value;
+  if(!np) { toast('Masukkan password baru','error'); return; }
+  if(np.length < 6) { toast('Password minimal 6 karakter','error'); return; }
+  if(np !== cp) { toast('Password tidak cocok','error'); return; }
+  try {
+    await api('POST','/api/admin/change-password',{ newPassword: np });
+    toast('Password changed! Re-login diperlukan.','success');
+    $('newPwInput').value=''; $('confirmPwInput').value='';
+  } catch(e) { toast(e.message,'error'); }
+}
+
+// ─── EXPORT ──────────────────────────────────────────────
+async function exportData(type) {
+  const url = `/api/admin/export/${type}?token=${adminToken}`;
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `${type}-export-${Date.now()}.json`;
+  a.click();
+}
+
+// ─── LOG ─────────────────────────────────────────────────
+const dangerActions = ['DELETE','KICK','BAN','CLEAR','LOGIN_FAILED'];
+const successActions = ['LOGIN','LOGOUT','UNBAN','BROADCAST'];
+async function loadLog() {
+  const filter = $('logFilter')?.value||'';
+  try {
+    const d = await api('GET',`/api/admin/log${filter?'?filter='+encodeURIComponent(filter):''}`);
+    const list = $('logList');
+    list.innerHTML = (d.log||[]).length ? (d.log||[]).map(l=>{
+      const cls = dangerActions.some(a=>l.action.includes(a)) ? 'danger' : successActions.some(a=>l.action.includes(a)) ? 'success' : '';
+      return `<div class="log-item">
+        <span class="log-time">${fmtTime(l.time)}</span>
+        <span class="log-action ${cls}">${escHtml(l.action)}</span>
+        <span class="log-detail">${escHtml(l.detail)}</span>
+      </div>`;
+    }).join('') : '<div class="empty-state"><i class="fa-solid fa-scroll"></i>No actions logged yet</div>';
+  } catch(e) { toast(e.message,'error'); }
+}
+</script>
+</body>
+</html>

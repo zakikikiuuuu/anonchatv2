@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AnonChat — Room</title>
+  <link rel="stylesheet" href="style.css" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+</head>
+<body class="chat-page">
+
+  <!-- SIDEBAR -->
+  <aside class="chat-sidebar" id="chatSidebar">
+    <div class="sidebar-header">
+      <a href="/" class="sidebar-logo">
+        <i class="fa-solid fa-ghost"></i>
+        <span>AnonChat</span>
+      </a>
+      <button class="sidebar-close" id="sidebarClose"><i class="fa-solid fa-xmark"></i></button>
+    </div>
+
+    <div class="sidebar-room-info">
+      <h3 id="sidebarRoomName">Room</h3>
+      <span class="badge" id="sidebarRoomType"></span>
+    </div>
+
+    <div class="sidebar-section">
+      <h4>Room Info</h4>
+      <div class="info-row"><i class="fa-solid fa-code"></i><span id="sidebarCode"></span></div>
+      <div class="info-row"><i class="fa-solid fa-user"></i><span>Owner: <b id="sidebarOwner"></b></span></div>
+      <div class="info-row"><i class="fa-solid fa-clock"></i><span id="sidebarCreated"></span></div>
+    </div>
+
+    <div class="sidebar-section">
+      <h4>Invite</h4>
+      <div class="copy-box">
+        <div class="copy-row">
+          <span id="sidebarInviteCode" class="mono small"></span>
+          <button class="btn-copy" id="copyCode"><i class="fa-solid fa-copy"></i></button>
+        </div>
+        <div class="copy-row mt-4">
+          <span id="sidebarInviteLink" class="mono small" style="font-size:0.7rem;word-break:break-all"></span>
+          <button class="btn-copy" id="copyLink"><i class="fa-solid fa-link"></i></button>
+        </div>
+      </div>
+    </div>
+
+    <div class="sidebar-section">
+      <h4>Online — <span id="sidebarOnlineCount">0</span></h4>
+      <div class="users-list" id="usersList"></div>
+    </div>
+
+    <div class="sidebar-footer">
+      <a href="/" class="btn-ghost btn-sm"><i class="fa-solid fa-arrow-left"></i> Back to Lobby</a>
+    </div>
+  </aside>
+
+  <!-- MAIN CHAT -->
+  <main class="chat-main">
+    <!-- TOPBAR -->
+    <div class="chat-topbar">
+      <button class="topbar-menu" id="sidebarToggle"><i class="fa-solid fa-bars"></i></button>
+      <div class="topbar-room">
+        <div class="topbar-avatar"><i class="fa-solid fa-comments"></i></div>
+        <div class="topbar-info">
+          <h2 id="topbarRoomName">Loading…</h2>
+          <span id="topbarOnline">0 online</span>
+        </div>
+      </div>
+      <div class="topbar-actions">
+        <button class="icon-btn" id="btnSound" title="Toggle sound">
+          <i class="fa-solid fa-volume-high"></i>
+        </button>
+      </div>
+    </div>
+
+    <!-- MESSAGES -->
+    <div class="chat-messages" id="chatMessages">
+      <div class="chat-loading" id="chatLoading">
+        <div class="spinner"></div>
+        <p>Loading messages…</p>
+      </div>
+    </div>
+
+    <!-- TYPING -->
+    <div class="typing-bar" id="typingBar"></div>
+
+    <!-- REPLY PREVIEW -->
+    <div class="reply-preview" id="replyPreview" style="display:none">
+      <div class="reply-preview-inner">
+        <i class="fa-solid fa-reply"></i>
+        <span id="replyPreviewText"></span>
+      </div>
+      <button id="cancelReply"><i class="fa-solid fa-xmark"></i></button>
+    </div>
+
+    <!-- INPUT -->
+    <div class="chat-input-area">
+      <button class="icon-btn emoji-btn" id="emojiToggle">😊</button>
+      <div class="input-wrap">
+        <textarea id="msgInput" placeholder="Type a message…" rows="1" maxlength="2000"></textarea>
+      </div>
+      <button class="send-btn" id="sendBtn">
+        <i class="fa-solid fa-paper-plane"></i>
+      </button>
+    </div>
+
+    <!-- EMOJI PICKER -->
+    <div class="emoji-picker" id="emojiPicker" style="display:none"></div>
+  </main>
+
+  <!-- MODAL: Context Menu -->
+  <div class="context-menu" id="contextMenu" style="display:none">
+    <button id="ctxReply"><i class="fa-solid fa-reply"></i> Reply</button>
+    <button id="ctxCopy"><i class="fa-solid fa-copy"></i> Copy</button>
+    <button id="ctxEdit" style="display:none"><i class="fa-solid fa-pen"></i> Edit</button>
+    <button id="ctxDelete" style="display:none"><i class="fa-solid fa-trash"></i> Delete</button>
+  </div>
+
+  <!-- MODAL: Edit Message -->
+  <div class="modal-overlay" id="modalEdit">
+    <div class="modal-box modal-sm">
+      <div class="modal-header">
+        <h2><i class="fa-solid fa-pen"></i> Edit Message</h2>
+        <button class="modal-close" data-close="modalEdit"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <div class="modal-body">
+        <textarea id="editInput" rows="4" maxlength="2000" style="width:100%;resize:vertical"></textarea>
+      </div>
+      <div class="modal-footer">
+        <button class="btn-ghost" data-close="modalEdit">Cancel</button>
+        <button class="btn-primary" id="btnSaveEdit">Save</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast-container" id="toastContainer"></div>
+  <audio id="notifSound" preload="auto">
+    <source src="data:audio/wav;base64,UklGRnoGAABXQVZFZm10IBAAAA..." type="audio/wav" />
+  </audio>
+
+  <script src="/socket.io/socket.io.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

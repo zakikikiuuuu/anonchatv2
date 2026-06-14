@@ -1,0 +1,17 @@
+{
+  "8E50E4F4": {
+    "roomCode": "8E50E4F4",
+    "roomName": "dd",
+    "roomType": "protected",
+    "passwordHash": "$2a$10$xBAkee47noosazmgJMI8ze4svfNZCu5DOubcCXMCkE7HDzKqLeOAa",
+    "ownerName": "sff",
+    "createdAt": "2026-06-14T11:19:28.094Z",
+    "lastActivity": "2026-06-14T11:19:28.094Z",
+    "onlineUsers": 0,
+    "totalMessages": 0,
+    "messages": [],
+    "announcement": null,
+    "tags": [],
+    "expiresAt": null
+  }
+}

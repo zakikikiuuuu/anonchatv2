@@ -1,0 +1,8 @@
+{
+  "adminPasswordHash": null,
+  "adminPasswordPlain": "admin123",
+  "wordBlacklist": [],
+  "bannedNames": [],
+  "pinnedRooms": [],
+  "broadcastHistory": []
+}
